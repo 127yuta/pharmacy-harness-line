@@ -1,19 +1,31 @@
-# pnpm monorepo; packageManager pins pnpm@11.25.0, Node >=22 required.
+# One-time setup (e.g., install system tools, global CLIs).
 initialize: |
+  source "$HOME/.nvm/nvm.sh"
   corepack enable
   corepack prepare pnpm@11.25.0 --activate
+# Install project dependencies (runs during builds, surfaced to agent at session start).
 maintenance: |
-  pnpm install
+  source "$HOME/.nvm/nvm.sh"
+  pnpm install --frozen-lockfile
 knowledge:
+  - name: build
+    contents: |
+      source "$HOME/.nvm/nvm.sh"
+      NEXT_PUBLIC_API_URL=https://worker.example.invalid pnpm build
+  - name: smoke
+    contents: |
+      source "$HOME/.nvm/nvm.sh"
+      pnpm --filter worker typecheck
+      pnpm --filter worker test src/custom/pharmacy/logging-privacy.test.ts
   - name: verify
     contents: |
-      pnpm verify:ci  # typecheck + tests + script tests + migration check
+      pnpm verify:ci
   - name: test
     contents: |
       pnpm -r test
   - name: dev
     contents: |
-      (cd apps/web && pnpm dev)  # admin UI on :3001
+      pnpm dev:web  # admin UI on :3001
 ---
 runs-on: windows
 initialize: |
